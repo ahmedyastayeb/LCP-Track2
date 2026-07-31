@@ -1,7 +1,7 @@
 # LCP Track concept
 
 A presentation prototype showing how rule-led market monitoring, approved
-scheme data, AI-assisted drafting and consultant approval could support timely
+scheme data, AIassisted drafting and consultant approval could support timely
 client communications.
 
 All scheme names, people and figures in this demonstration are fictional or
