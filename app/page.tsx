@@ -180,6 +180,15 @@ export default function Home() {
   }, [selected, approved]);
 
   useEffect(() => {
+    if (!auditOpen && !sourceOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [auditOpen, sourceOpen]);
+
+  useEffect(() => {
     if (!auditOpen && !sourceOpen && !noticeOpen) return;
     const closeOverlay = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -225,7 +234,8 @@ export default function Home() {
     setApproved(true);
   };
 
-  const readyCount = schemes.filter((scheme) => resolved[scheme.id] !== "Approved").length;
+  const openSchemes = schemes.filter((scheme) => resolved[scheme.id] !== "Approved");
+  const readyCount = openSchemes.length;
   const overdueScheme = schemes.find((scheme) => scheme.id === "westbridge");
   const overdueCount = overdueScheme && resolved[overdueScheme.id] !== "Approved" ? 1 : 0;
   const currentDecision = selected ? resolved[selected.id] : undefined;
@@ -279,7 +289,7 @@ export default function Home() {
     return (
       <main className="app-shell">
         <Header reviewCount={readyCount} notificationsOpen={noticeOpen} onNotifications={() => setNoticeOpen(!noticeOpen)} onDashboard={() => { setApproved(false); setSelected(null); }} />
-        {noticeOpen && <Notification openReviews={readyCount} onClose={() => setNoticeOpen(false)} />}
+        {noticeOpen && <Notification openSchemes={openSchemes} onOpenScheme={(scheme) => { setNoticeOpen(false); openScheme(scheme); }} onClose={() => setNoticeOpen(false)} />}
         <section className="success-screen">
           <div className="success-icon" aria-hidden="true">✓</div>
           <p className="eyebrow">Approval recorded</p>
@@ -325,7 +335,7 @@ export default function Home() {
     return (
       <main className="app-shell">
         <Header reviewCount={readyCount} notificationsOpen={noticeOpen} onNotifications={() => setNoticeOpen(!noticeOpen)} onDashboard={() => setSelected(null)} />
-        {noticeOpen && <Notification openReviews={readyCount} onClose={() => setNoticeOpen(false)} />}
+        {noticeOpen && <Notification openSchemes={openSchemes} onOpenScheme={(scheme) => { setNoticeOpen(false); openScheme(scheme); }} onClose={() => setNoticeOpen(false)} />}
         <div className="review-page">
           <button className="back-link" onClick={() => setSelected(null)}>
             ← Back to dashboard
@@ -538,7 +548,7 @@ export default function Home() {
       <Header reviewCount={readyCount} notificationsOpen={noticeOpen} onNotifications={() => setNoticeOpen(!noticeOpen)} />
       <div className="dashboard" id="dashboard">
         {toast && <div className="toast" role="status"><span>✓</span>{toast}<button onClick={() => setToast("")} aria-label="Dismiss">×</button></div>}
-        {noticeOpen && <Notification openReviews={readyCount} onClose={() => setNoticeOpen(false)} />}
+        {noticeOpen && <Notification openSchemes={openSchemes} onOpenScheme={(scheme) => { setNoticeOpen(false); openScheme(scheme); }} onClose={() => setNoticeOpen(false)} />}
         <div className="welcome-row">
           <div>
             <p className="eyebrow">Tuesday, 4 August 2026</p>
@@ -586,10 +596,12 @@ export default function Home() {
                 <circle cx="2" cy="13" r="3" />
                 <circle className="end-point" cx="358" cy="76" r="4" />
               </svg>
-              <span className="chart-start-value">09:00 · 4.93%</span>
-              <span className="chart-end-value">10:46 · 4.68%</span>
             </div>
             <div className="chart-labels"><span>09:00</span><span>09:30</span><span>10:00</span><span>10:30</span><span>10:46</span></div>
+            <div className="chart-endpoints">
+              <span className="chart-start-value"><i aria-hidden="true" /> Open 09:00 · 4.93%</span>
+              <span className="chart-end-value"><i aria-hidden="true" /> Trigger 10:46 · 4.68%</span>
+            </div>
             <div className="chart-trigger-note"><span aria-hidden="true">✓</span> 25 bp movement threshold met</div>
             <div className="market-source-label"><span>Total change: −0.25 percentage points (−25 bps)</span><span>Bloomberg · 4 Aug 2026 · 10:46am</span></div>
           </div>
@@ -730,6 +742,7 @@ export default function Home() {
               <div><p className="eyebrow">Activity</p><h2 id="audit-title">Event audit log</h2></div>
               <button autoFocus onClick={() => setAuditOpen(false)} aria-label="Close audit log">×</button>
             </div>
+            <div className="modal-body">
             <div className="modal-event"><strong>Long-dated gilt yields fall 25 bps</strong><span>Event ID · GILT-040826-01 · Tuesday, 4 August 2026</span></div>
             {[
               ["10:46", "Market-movement threshold met", "Bloomberg observation captured and event rule satisfied"],
@@ -753,6 +766,7 @@ export default function Home() {
                 </div>
               );
             })}
+            </div>
             <div className="audit-footer">
               <p><strong>Presentation control</strong><span>Clear local demo decisions and restore the full review queue.</span></p>
               <button className="button secondary" onClick={resetDemo}>Reset demonstration</button>
@@ -805,6 +819,7 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
           <div><p className="eyebrow">Evidence</p><h2 id="source-title">Source pack</h2></div>
           <button autoFocus onClick={onClose} aria-label="Close source pack">×</button>
         </div>
+        <div className="modal-body">
         <p className="modal-intro">Evidence supporting the {scheme.name} draft. Visualise supplies the estimated funding position; Track uses it to identify when a monitoring rule is met, prioritise the review and prepare the communication.</p>
         <div className="source-table">
           <div className="source-table-head"><span>Evidence</span><span>Source / system</span><span>As at</span><span>Data type</span><span>Validation</span></div>
@@ -819,22 +834,41 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
         <div className="threshold-governance"><strong>Client-specific monitoring thresholds</strong><span>Recommended by the modelling team using the scheme’s funding position, objectives, hedge, liquidity and risk tolerance, then reviewed and approved by the Client Care Leader.</span></div>
         <div className="methodology-note"><strong>How Track uses this evidence</strong><span>Track does not recalculate or approve the funding level. It applies approved client-specific monitoring rules to the broad Visualise estimate, explains the relevant context and prepares a tailored draft for the Client Care Leader to review.</span></div>
         <div className="source-summary"><span>✓</span><p><strong>Source validation completed</strong><small>Required inputs are present, correctly dated and mapped to {scheme.name}. The Client Care Leader reviews and approves the client communication, not the Visualise estimate.</small></p></div>
+        </div>
         <div className="modal-actions"><button className="button primary" onClick={onClose}>Return to review</button></div>
       </section>
     </div>
   );
 }
 
-function Notification({ onClose, openReviews }: { onClose: () => void; openReviews: number }) {
+function Notification({ onClose, openSchemes, onOpenScheme }: { onClose: () => void; openSchemes: Scheme[]; onOpenScheme: (scheme: Scheme) => void }) {
+  const overdue = openSchemes.find((scheme) => scheme.status === "Review overdue");
   return (
+    <>
+    <div className="popover-backdrop" role="presentation" onMouseDown={onClose} />
     <div className="notification-popover" role="dialog" aria-label="Notifications">
-      <div className="notification-head"><strong>Notifications</strong><span>3 unread</span></div>
+      <div className="notification-head">
+        <strong>Notifications</strong>
+        <span>{openSchemes.length} open {openSchemes.length === 1 ? "review" : "reviews"}</span>
+      </div>
       <div className="notification-list">
-        <button autoFocus onClick={onClose}><strong>New high-priority draft: XYZ Pension Scheme</strong><span>Draft ready for Client Care Leader review</span></button>
-        <button onClick={onClose}><strong>Source pack validated for Riverside</strong><span>Bloomberg and LCP Visualise checks complete</span></button>
-        <button onClick={onClose}><strong>Westbridge review overdue</strong><span>Reminder sent · {openReviews} client {openReviews === 1 ? "update remains" : "updates remain"} open</span></button>
+        {openSchemes.length === 0 && (
+          <div className="notification-empty"><strong>All reviews complete</strong><span>Every flagged scheme has a recorded decision</span></div>
+        )}
+        {overdue && (
+          <button autoFocus onClick={() => onOpenScheme(overdue)}>
+            <strong>{overdue.name} review overdue</strong><span>Reminder sent to {overdue.owner}</span>
+          </button>
+        )}
+        {openSchemes.filter((scheme) => scheme.status !== "Review overdue").map((scheme, index) => (
+          <button key={scheme.id} autoFocus={!overdue && index === 0} onClick={() => onOpenScheme(scheme)}>
+            <strong>{scheme.priority === "High" ? "High-priority draft" : "Draft"} awaiting review · {scheme.name}</strong>
+            <span>{scheme.owner} · review due today by 4:00pm</span>
+          </button>
+        ))}
       </div>
     </div>
+    </>
   );
 }
 
@@ -853,11 +887,11 @@ function Header({ onNotifications, onDashboard, notificationsOpen = false, revie
         <button onClick={() => goTo("review-queue")}>Review queue <span className="nav-count">{reviewCount}</span></button>
       </nav>
       <div className="header-right">
-        <button aria-label="Notifications, 3 unread" aria-haspopup="dialog" aria-expanded={notificationsOpen} className="icon-button" onClick={onNotifications}>
+        <button aria-label={`Notifications, ${reviewCount} open ${reviewCount === 1 ? "review" : "reviews"}`} aria-haspopup="dialog" aria-expanded={notificationsOpen} className="icon-button" onClick={onNotifications}>
           <svg className="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
           </svg>
-          <span className="notification-badge">3</span>
+          {reviewCount > 0 && <span className="notification-badge">{reviewCount}</span>}
         </button>
         <div className="user"><span className="avatar-photo daniel-reed" aria-hidden="true" /><div><strong>{DEMO_USER}</strong><small>Client Care Leader</small></div></div>
       </div>
