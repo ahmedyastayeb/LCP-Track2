@@ -84,7 +84,7 @@ const schemes: Scheme[] = [
     move: "−0.7pp",
     hedge: "89%",
     owner: "James Cole",
-    reason: "Consultant review overdue by 24h · reminder sent",
+    reason: "Consultant review overdue · reminder sent",
     previousFunding: "98.5%",
     liabilities: "£172m",
     hedgeRule: "Above minimum rule",
@@ -97,9 +97,9 @@ return `Dear Trustees,
 
 You may have seen that long-dated gilt yields fell by around 25 basis points this morning following lower-than-expected UK inflation data (source: Bloomberg, 4 August 2026 at 10:46am).
 
-Based on the latest information available in Visualise, we estimate that the ${scheme.name}'s funding level may have reduced from ${scheme.previousFunding} to around ${scheme.funding}. The scheme's interest-rate hedge is currently estimated at ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
+Visualise indicates that the ${scheme.name}'s estimated funding level may have reduced from ${scheme.previousFunding} to around ${scheme.funding}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
 
-This remains an estimate based on data as at 30 June 2026. We do not recommend any immediate action, but we suggest discussing whether the current hedging position remains appropriate at the next investment meeting.
+This is an indicative Visualise estimate using scheme data as at 30 June 2026, rather than a formal actuarial funding update. We do not recommend any immediate action, but we suggest discussing whether the current hedging position remains appropriate at the next investment meeting.
 
 Please let us know if you would like to arrange a call.
 
@@ -186,6 +186,8 @@ export default function Home() {
   };
 
   const readyCount = schemes.filter((scheme) => !resolved[scheme.id]).length;
+  const overdueScheme = schemes.find((scheme) => scheme.id === "westbridge");
+  const overdueCount = overdueScheme && !resolved[overdueScheme.id] ? 1 : 0;
   const currentDecision = selected ? resolved[selected.id] : undefined;
   const validationChecks = selected
     ? [
@@ -290,7 +292,7 @@ export default function Home() {
             <div>
               <div className="review-meta">
                 <span className={`pill ${selected.priority.toLowerCase()}`}>{selected.priority} priority</span>
-                <span>{currentDecision || (selected.status === "Drafting" ? "Draft generation in progress" : "Draft generated 8 minutes ago")}</span>
+                <span>{currentDecision || (selected.id === "westbridge" ? "Consultant review overdue · reminder sent at 16:01" : selected.status === "Drafting" ? "Draft generation in progress" : "Draft generated at 10:51")}</span>
               </div>
               <h1>Review client update</h1>
               <p>{selected.name} · Significant gilt market movement</p>
@@ -317,8 +319,8 @@ export default function Home() {
                 </div>
                 <p>
                   Lower-than-expected UK inflation data prompted a sharp fall
-                  in gilt yields. Rules flagged schemes with lower hedge ratios
-                  and a material estimated funding impact.
+                  in gilt yields. Track used the latest Visualise estimates and
+                  client monitoring rules to prioritise schemes for review.
                 </p>
                 <div className="source-row">
                   <span>Source: Bloomberg</span>
@@ -362,23 +364,23 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="scheme-source-row">
-                  <span>Source: LCP / Visualise</span>
-                  <span>Data at 30 Jun 2026</span>
+                  <span>Source: LCP Visualise</span>
+                  <span>Visualise estimate at 4 Aug 2026 · underlying scheme data at 30 Jun 2026</span>
                 </div>
                 <div className="impact-explainer">
                   <div className="impact-icon" aria-hidden="true">↘</div>
                   <div>
-                    <strong>Why the funding level is estimated to have fallen</strong>
+                    <strong>How Visualise explains the estimated movement</strong>
                     <p>
                       With {selected.hedge} interest-rate hedging, matching assets are
                       estimated to have risen by less than liabilities following the
                       fall in yields.
                     </p>
                   </div>
-                  <span>Illustrative estimate</span>
+                  <span>Visualise estimate</span>
                 </div>
                 <button className="source-pack-button" onClick={() => setSourceOpen(true)}>
-                  <span><b>Source pack</b><small>5 traceable inputs · market, scheme, calculation and monitoring evidence</small></span>
+                  <span><b>Source pack</b><small>5 traceable inputs · market, Visualise and monitoring evidence</small></span>
                   <span>Review evidence →</span>
                 </button>
               </section>
@@ -392,9 +394,9 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="decision-points">
-                  <div><span>01</span><p><strong>Validate the impact</strong><small>Does the <b>{selected.move}</b> estimate look credible given the <b>{selected.hedge}</b> interest-rate hedge?</small></p></div>
+                  <div><span>01</span><p><strong>Check the context</strong><small>Does the explanation accurately reflect Visualise’s <b>{selected.move}</b> estimate and the <b>{selected.hedge}</b> hedge?</small></p></div>
                   <div><span>02</span><p><strong>Review the communication</strong><small>Is the draft clear, proportionate and appropriately caveated?</small></p></div>
-                  <div><span>03</span><p><strong>Make the decision</strong><small>Approve, edit or return the draft. Nothing sends automatically.</small></p></div>
+                  <div><span>03</span><p><strong>Decide on the communication</strong><small>Approve, edit or return the draft. Nothing is sent automatically.</small></p></div>
                 </div>
               </section>
 
@@ -449,10 +451,10 @@ export default function Home() {
                   <div className="avatar avatar-photo alex" />
                   <div><strong>{REVIEWER}</strong><span>Authorised reviewer · makes the final decision</span></div>
                 </div>
-                <div className="ownership-status">Awaiting Alex’s review</div>
+                <div className={`ownership-status ${selected.id === "westbridge" ? "overdue" : ""}`}>{selected.id === "westbridge" ? "Review overdue · reminder sent" : "Awaiting Alex’s review"}</div>
                 <div className="deadline">
                   <span>Review deadline</span>
-                  <strong>Today by 4:00pm</strong>
+                  <strong>{selected.id === "westbridge" ? "Overdue since 4:00pm" : "Today by 4:00pm"}</strong>
                 </div>
               </section>
               <section className="panel confidence-panel">
@@ -467,9 +469,9 @@ export default function Home() {
                 <dl>
                   <div><dt>Market data</dt><dd>Verified</dd></div>
                   <div><dt>Scheme data</dt><dd>Validated</dd></div>
-                  <div><dt>Impact</dt><dd>Illustrative estimate</dd></div>
+                  <div><dt>Funding impact</dt><dd>Visualise estimate</dd></div>
                 </dl>
-                <p className="confidence-helper">Illustrative estimate: a modelled approximation of the funding effect, not a confirmed actuarial figure.</p>
+                <p className="confidence-helper">Visualise estimate: an indicative funding update for monitoring, not a formal actuarial funding calculation.</p>
               </section>
               <section className="panel audit-panel">
                 <p className="eyebrow">Audit trail</p>
@@ -477,7 +479,7 @@ export default function Home() {
                 <div><span>10:47</span><p>4 schemes added to the review queue</p></div>
                 <div><span>10:49</span><p>Market and scheme source data validated</p></div>
                 <div><span>10:51</span><p>Draft created and assigned to {selected.owner}</p></div>
-                {selected.id === "westbridge" && <><div><span>4 Aug</span><p>Review deadline passed</p></div><div><span>16:01</span><p>Automated reminder sent to James Cole</p></div></>}
+                {selected.id === "westbridge" && <><div><span>16:00</span><p>Consultant review deadline passed</p></div><div><span>16:01</span><p>Automated reminder sent to James Cole</p></div></>}
               </section>
             </aside>
           </div>
@@ -497,11 +499,20 @@ export default function Home() {
         {noticeOpen && <Notification openReviews={readyCount} onClose={() => setNoticeOpen(false)} />}
         <div className="welcome-row">
           <div>
-            <p className="eyebrow">Illustrative event · Tuesday, 4 August 2026 · 10:46am</p>
+            <p className="eyebrow">Tuesday, 4 August 2026</p>
             <h1>Scheme monitoring dashboard</h1>
             <p>{readyCount === 0 ? "1 material market event detected · all scheme reviews complete" : `1 material market event detected · ${readyCount} ${readyCount === 1 ? "scheme requires" : "schemes require"} consultant review`}</p>
           </div>
-          <button className="button secondary" onClick={() => setAuditOpen(true)}>View audit log</button>
+          <div className="welcome-actions">
+            {overdueCount > 0 && overdueScheme && (
+              <button className="overdue-alert" onClick={() => openScheme(overdueScheme)} aria-label="Open the overdue Westbridge review">
+                <span className="overdue-alert-icon" aria-hidden="true">!</span>
+                <span><strong>1 overdue review</strong><small>Westbridge · reminder sent</small></span>
+                <b aria-hidden="true">→</b>
+              </button>
+            )}
+            <button className="button secondary" onClick={() => setAuditOpen(true)}>View audit log</button>
+          </div>
         </div>
 
         <section className="event-hero" id="active-event">
@@ -517,25 +528,28 @@ export default function Home() {
               <div><strong>2</strong><span>High priority</span></div>
               <div><strong>{readyCount}</strong><span>Open reviews</span></div>
             </div>
-            <div className="event-market-source">Source: Bloomberg · 4 Aug 2026 · 10:46am · illustrative event</div>
+            <div className="event-market-source">Source: Bloomberg · Tuesday, 4 August 2026 · 10:46am</div>
           </div>
           <div className="yield-card" aria-label="Illustrative gilt yield chart">
             <div className="yield-header">
-              <span>30-year gilt yield</span>
-              <strong><span>4.93% → 4.68%</span> <em>−25 bps</em></strong>
+              <div><span>30-year gilt yield</span><small>From market open to trigger</small></div>
+              <strong><span>4.93% → 4.68%</span> <em>down 25 bps</em></strong>
             </div>
             <div className="chart">
               <div className="chart-grid" />
-              <div className="chart-threshold"><span>−25bp movement threshold reached</span></div>
+              <div className="chart-y-labels"><span>4.95%</span><span>4.80%</span><span>4.65%</span></div>
               <svg viewBox="0 0 360 92" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 13 C38 14 67 19 100 20 C129 17 158 24 188 29 C218 35 248 43 278 52 C309 60 333 68 358 76" />
+                <path className="yield-area" d="M2 13 C38 14 67 19 100 20 C129 17 158 24 188 29 C218 35 248 43 278 52 C309 60 333 68 358 76 L358 92 L2 92 Z" />
+                <path className="yield-line" d="M2 13 C38 14 67 19 100 20 C129 17 158 24 188 29 C218 35 248 43 278 52 C309 60 333 68 358 76" />
                 <circle cx="2" cy="13" r="3" />
-                <circle cx="358" cy="76" r="4" />
+                <circle className="end-point" cx="358" cy="76" r="4" />
               </svg>
-              <span className="chart-start-value">4.93%</span><span className="chart-end-value">4.68%</span>
+              <span className="chart-start-value">09:00 · 4.93%</span>
+              <span className="chart-end-value">10:46 · 4.68%</span>
+              <span className="chart-trigger-label">25 bp movement threshold met</span>
             </div>
             <div className="chart-labels"><span>09:00</span><span>09:30</span><span>10:00</span><span>10:30</span><span>10:46</span></div>
-            <div className="market-source-label">Bloomberg · observed 4 Aug 2026, 10:46am</div>
+            <div className="market-source-label"><span>Total change: −0.25 percentage points (−25 bps)</span><span>Bloomberg · 4 Aug 2026 · 10:46am</span></div>
           </div>
         </section>
 
@@ -615,7 +629,7 @@ export default function Home() {
                 <span><strong>{scheme.move}</strong><small>Funding move</small></span>
                 <span><strong>{scheme.hedge}</strong><small>Interest rate</small></span>
                 <span><strong>{scheme.owner}</strong><small>Consultant</small></span>
-                <span><em className={`status ${(resolved[scheme.id] || scheme.status).toLowerCase().replaceAll(" ", "-")}`}>{scheme.id === "westbridge" && !resolved[scheme.id] ? "Overdue by 24h · reminder sent" : resolved[scheme.id] || scheme.status}</em></span>
+                <span><em className={`status ${(resolved[scheme.id] || scheme.status).toLowerCase().replaceAll(" ", "-")}`}>{scheme.id === "westbridge" && !resolved[scheme.id] ? "Review overdue · reminder sent" : resolved[scheme.id] || scheme.status}</em></span>
                 <span className="arrow">→</span>
               </button>
             ))}
@@ -642,7 +656,7 @@ export default function Home() {
           <div className="pilot-measures">
             <span><b>01</b><i><strong>&lt;5 min</strong>Time to first draft</i></span>
             <span><b>02</b><i><strong>Low</strong>Consultant edit rate</i></span>
-            <span><b>03</b><i><strong>100%</strong>Triggered-scheme coverage</i></span>
+            <span className="coverage-measure"><b>03</b><i><strong>No missed trigger breaches</strong>Every scheme meeting a pilot rule enters the review queue</i></span>
             <span><b>04</b><i><strong>&gt;95%</strong>Factual accuracy</i></span>
           </div>
         </section>
@@ -677,7 +691,7 @@ export default function Home() {
 function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }) {
   const sources = [
     ["30-year gilt yield movement", "4.93% → 4.68% (−25bp)", "Bloomberg", "4 Aug 2026 · 10:46am", "Market data", "Verified"],
-    ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise + Track calculation", "Scheme: 30 Jun · estimate: 4 Aug", "Illustrative estimate", "Review required"],
+    ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Visualise estimate", "Available"],
     ["Liability value", scheme.liabilities, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
     ["Interest-rate hedge", scheme.hedge, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
     ["Funding trigger", "Below 90%", "Client monitoring rule", "Current configuration", "Rule", "Breached"],
@@ -689,7 +703,7 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
           <div><p className="eyebrow">Evidence</p><h2 id="source-title">Source pack</h2></div>
           <button onClick={onClose} aria-label="Close source pack">×</button>
         </div>
-        <p className="modal-intro">Evidence and calculations supporting the {scheme.name} draft. Market data and scheme inputs are traceable to source; estimated impacts remain subject to consultant review.</p>
+        <p className="modal-intro">Evidence supporting the {scheme.name} draft. Visualise supplies the estimated funding position; Track uses it to identify the trigger breach, prioritise the review and prepare the communication.</p>
         <div className="source-table">
           <div className="source-table-head"><span>Evidence</span><span>Source / system</span><span>As at</span><span>Data type</span><span>Validation</span></div>
           {sources.map(([evidence, value, system, date, dataType, status]) => (
@@ -699,8 +713,8 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
             </div>
           ))}
         </div>
-        <div className="methodology-note"><strong>Calculation methodology</strong><span>Applies the scheme’s approved market sensitivities to the observed gilt-yield movement. Results are indicative and may not capture every asset, liability, currency or manager-level effect.</span></div>
-        <div className="source-summary"><span>✓</span><p><strong>Source validation completed</strong><small>Required inputs are present, correctly mapped to {scheme.name} and within permitted data-age thresholds. The estimated impact remains subject to consultant review.</small></p></div>
+        <div className="methodology-note"><strong>How Track uses this evidence</strong><span>Track does not recalculate or approve the funding level. It applies the client’s monitoring rules to the Visualise estimate, explains the relevant context and prepares a draft for consultant review.</span></div>
+        <div className="source-summary"><span>✓</span><p><strong>Source validation completed</strong><small>Required inputs are present, correctly dated and mapped to {scheme.name}. The consultant reviews and approves the client communication, not the Visualise estimate.</small></p></div>
         <div className="modal-actions"><button className="button primary" onClick={onClose}>Return to review</button></div>
       </section>
     </div>
@@ -714,7 +728,7 @@ function Notification({ onClose, openReviews }: { onClose: () => void; openRevie
       <div className="notification-list">
         <button onClick={onClose}><strong>New high-priority draft: XYZ Pension Scheme</strong><span>Draft ready for consultant review</span></button>
         <button onClick={onClose}><strong>Source pack validated for Riverside</strong><span>Bloomberg and LCP Visualise checks complete</span></button>
-        <button onClick={onClose}><strong>Review due today 16:00</strong><span>{openReviews} client {openReviews === 1 ? "update remains" : "updates remain"} open</span></button>
+        <button onClick={onClose}><strong>Westbridge review overdue</strong><span>Reminder sent · {openReviews} client {openReviews === 1 ? "update remains" : "updates remain"} open</span></button>
       </div>
     </div>
   );
