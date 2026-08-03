@@ -271,14 +271,18 @@ h1, h2, p { margin-top: 0; }
 .check.failed { color: #9a541d; }
 .check.failed span { background: var(--orange); }
 .person { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid #edf0f3; }
-.avatar { width: 35px; height: 35px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-size: 10px; font-weight: 800; }
+.avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-size: 11px; font-weight: 800; overflow: hidden; }
 .avatar.light { background: var(--cyan-pale); color: var(--cyan-dark); }
 .person div:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .person strong { font-size: 10px; }
 .person span { color: #7a8596; font-size: 9px; line-height: 1.35; }
-.avatar-photo { background-color: #d9e0e6 !important; background-position: 50% 34% !important; background-size: cover !important; background-repeat: no-repeat !important; color: transparent !important; image-rendering: auto; }
-.avatar-photo.alex { background-image: url('/staff/alex-morgan-v2.webp') !important; }
-.avatar-photo.daniel { background-image: url('/staff/daniel-reed-v2.webp') !important; }
+.avatar-photo { background-color: #d9e0e6 !important; background-position: 50% 32% !important; background-size: 118% auto !important; background-repeat: no-repeat !important; color: transparent !important; image-rendering: auto; border: 0 !important; outline: 0 !important; }
+.avatar-photo.alex, .avatar-photo.alex-morgan { background-image: url('/staff/alex-morgan.webp') !important; }
+.avatar-photo.daniel-reed { background-image: url('/staff/daniel-reed.webp') !important; }
+.avatar-photo.sophie-bennett { background-image: url('/staff/sophie-bennett.webp') !important; }
+.avatar-photo.helen-price { background-image: url('/staff/helen-price.webp') !important; }
+.avatar-photo.james-cole { background-image: url('/staff/james-cole.webp') !important; }
+.user > .avatar-photo { border: 0 !important; box-shadow: none !important; }
 .ownership-status { margin-top: 10px; color: #007994; background: var(--cyan-pale); border-radius: 4px; padding: 8px 10px; font-size: 9px; font-weight: 700; }
 .ownership-status.overdue { color: #9a541d; background: #fff4e8; }
 .deadline { margin-top: 10px; padding: 12px; background: #f6f8fa; border-radius: 4px; display: flex; justify-content: space-between; font-size: 9px; }
@@ -286,18 +290,49 @@ h1, h2, p { margin-top: 0; }
 .confidence-panel { padding-bottom: 20px; }
 .confidence-heading { display: flex; justify-content: space-between; align-items: start; }
 .confidence-heading strong { font-size: 12px; }
-.confidence-heading > span { color: var(--green); background: #e9f5f0; padding: 5px 8px; border-radius: 11px; font-size: 10px; font-weight: 800; }
 .confidence-meter { height: 5px; border-radius: 3px; background: #e8edf1; margin: 14px 0 13px; overflow: hidden; }
-.confidence-meter i { display: block; width: 88%; height: 100%; background: linear-gradient(90deg, var(--cyan), #168a70); border-radius: inherit; }
+.confidence-meter i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--cyan), #168a70); border-radius: inherit; }
 .confidence-panel dl { margin: 0; }
 .confidence-panel dl > div { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #edf0f3; font-size: 10px; }
 .confidence-panel dt { color: #7a8596; }
 .confidence-panel dd { margin: 0; font-weight: 700; }
 .confidence-helper { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid #edf0f3; color: #687589; font-size: 13px; line-height: 1.45; }
-.audit-panel .eyebrow { margin-left: 0; white-space: nowrap; letter-spacing: 1px; }
+.activity-title { margin: 0 0 13px; font-size: 16px !important; letter-spacing: 0 !important; }
 .audit-panel > div { display: grid; grid-template-columns: 42px 1fr; gap: 8px; border-left: 2px solid #d4eaf0; padding: 4px 0 12px 12px; margin-left: 3px; }
 .audit-panel span { color: #8a95a5; font-size: 9px; }
 .audit-panel p { font-size: 10px; margin: 0; }
+
+/* Presentation readability: preserve the compact dashboard while keeping
+   secondary evidence, chart and workflow text legible at projector distance. */
+@media (min-width: 1100px) {
+  .brand-lockup small, .overdue-alert small, .event-stats span,
+  .yield-header small, .control-layer em, .summary-metric > span,
+  .summary-metric small, .table-head, .status, .review-meta, .pill,
+  .metrics span, .metrics-five em, .verified, .impact-explainer p,
+  .source-pack-button > span:last-child, .decision-points small,
+  .person span, .ownership-status, .deadline, .audit-panel span,
+  .label, .modal-event span, .modal-row small, .audit-footer span,
+  .source-table-head, .source-table-row em, .methodology-note span,
+  .source-summary small { font-size: 11px; }
+
+  .nav-count, .user small, .live-tag, .yield-header em,
+  .market-source-label, .control-layer small, .summary-intro small,
+  .scheme-row small, .pilot-measures span, .event-panel > p,
+  .metrics-five em, .impact-explainer strong, .source-pack-button b,
+  .decision-points strong, .email-fields div, .check, .person strong,
+  .confidence-panel dl > div, .audit-panel p, .delivery-card strong,
+  .modal-row time, .modal-row strong, .modal-row i, .audit-footer strong,
+  .modal-intro, .source-table-row, .source-table-row strong,
+  .methodology-note strong, .source-summary strong { font-size: 12px; }
+
+  .chart-y-labels, .chart-start-value, .chart-end-value,
+  .chart-trigger-label, .chart-labels { font-size: 10px; }
+
+  .email-body, .email-panel textarea { font-size: 13px; }
+  .person strong { font-size: 12px; }
+  .person span { font-size: 11px; }
+  .audit-panel p { line-height: 1.35; }
+}
 
 .success-screen { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 88px 0; text-align: center; }
 .success-icon { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: var(--cyan); color: white; font-size: 30px; font-weight: 700; margin: 0 auto 25px; box-shadow: 0 0 0 12px var(--cyan-pale); }

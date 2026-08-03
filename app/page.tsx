@@ -97,7 +97,7 @@ return `Dear Trustees,
 
 You may have seen that long-dated gilt yields fell by around 25 basis points this morning following lower-than-expected UK inflation data (source: Bloomberg, 4 August 2026 at 10:46am).
 
-Visualise indicates that the ${scheme.name}'s estimated funding level may have reduced from ${scheme.previousFunding} to around ${scheme.funding}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
+Visualise indicates that the ${scheme.name}'s funding level is estimated to have fallen from ${scheme.previousFunding} to around ${scheme.funding}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
 
 This is an indicative Visualise estimate using scheme data as at 30 June 2026, rather than a formal actuarial funding update. We do not recommend any immediate action, but we suggest discussing whether the current hedging position remains appropriate at the next investment meeting.
 
@@ -440,7 +440,7 @@ export default function Home() {
               <section className="panel ownership-panel">
                 <p className="eyebrow">Review ownership</p>
                 <div className="person">
-                  <div className={`avatar ${selected.id === "riverside" ? "avatar-photo daniel" : ""}`}>{selected.id === "riverside" ? "" : selected.owner.split(" ").map((part) => part[0]).join("")}</div>
+                  <div className={`avatar avatar-photo ${selected.owner.toLowerCase().replace(" ", "-")}`} aria-hidden="true" />
                   <div><strong>{selected.owner}</strong><span>Client team owner · checks scheme context and manages review</span></div>
                 </div>
                 <div className="person">
@@ -459,7 +459,6 @@ export default function Home() {
                     <p className="eyebrow">Evidence completeness</p>
                     <strong>Complete</strong>
                   </div>
-                  <span>High</span>
                 </div>
                 <div className="confidence-meter"><i /></div>
                 <dl>
@@ -470,7 +469,7 @@ export default function Home() {
                 <p className="confidence-helper">Visualise estimate: an indicative funding update for monitoring, not a formal actuarial funding calculation.</p>
               </section>
               <section className="panel audit-panel">
-                <p className="eyebrow">Audit trail</p>
+                <h2 className="activity-title">Review activity</h2>
                 <div><span>10:46</span><p>Market-movement threshold met</p></div>
                 <div><span>10:47</span><p>4 schemes added to the review queue</p></div>
                 <div><span>10:49</span><p>Market and scheme source data validated</p></div>
@@ -592,7 +591,7 @@ export default function Home() {
           </div>
           <div className="summary-metric">
             <span>Draft speed</span>
-            <strong>3 min</strong>
+            <strong>5 min</strong>
             <small>Event to first drafts</small>
           </div>
         </section>
@@ -652,8 +651,8 @@ export default function Home() {
             <p>Start with significant gilt movements and internal drafts for a small scheme group.</p>
           </div>
           <div className="pilot-measures">
-            <span><b>01</b><i><strong>&lt;5 min</strong>Time to first draft</i></span>
-            <span><b>02</b><i><strong>Low</strong>Consultant edit rate</i></span>
+            <span><b>01</b><i><strong>≤5 min</strong>Time to first draft</i></span>
+            <span><b>02</b><i><strong>Target: low</strong>Consultant edit rate</i></span>
             <span className="coverage-measure"><b>03</b><i><strong>All triggered schemes captured</strong>Every scheme meeting a pilot rule enters the review queue</i></span>
             <span><b>04</b><i><strong>&gt;95%</strong>Factual accuracy</i></span>
           </div>
