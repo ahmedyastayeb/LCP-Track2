@@ -229,7 +229,8 @@ h1, h2, p { margin-top: 0; }
 .metrics-five > div { padding: 15px 12px; }
 .metrics-five strong { font-size: 20px; }
 .metrics-five em { font-size: 9px; line-height: 1.3; }
-.metrics-five em.breached { color: #a74617; font-weight: 700; }
+.metrics-five em.triggered { color: #a74617; font-weight: 700; }
+.metrics-five em.overdue { color: #a74617; font-weight: 700; }
 .scheme-source-row { display: flex; justify-content: space-between; margin-top: 9px; color: #687589; font-size: 13px; }
 .impact-explainer { margin-top: 14px; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 13px 15px; background: var(--cyan-wash); border: 1px solid #cfe8ed; border-left: 3px solid var(--cyan); border-radius: 5px; }
 .impact-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: white; color: var(--cyan-dark); font-weight: 800; }

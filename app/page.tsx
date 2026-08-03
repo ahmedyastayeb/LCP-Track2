@@ -39,7 +39,7 @@ const schemes: Scheme[] = [
     move: "−2.1pp",
     hedge: "61%",
     owner: "Sophie Bennett",
-    reason: "Low hedge ratio and material estimated funding impact",
+    reason: "Prioritised due to material estimated funding impact and low hedge coverage",
     previousFunding: "94.5%",
     liabilities: "£360m",
     hedgeRule: "Below 70% rule",
@@ -54,7 +54,7 @@ const schemes: Scheme[] = [
     move: "−1.6pp",
     hedge: "72%",
     owner: "Daniel Reed",
-    reason: "Funding level fell below 90% trigger.",
+    reason: "90% funding monitoring trigger met",
     previousFunding: "90.3%",
     liabilities: "£214m",
     hedgeRule: "Interest-rate hedge",
@@ -69,7 +69,7 @@ const schemes: Scheme[] = [
     move: "−0.8pp",
     hedge: "86%",
     owner: "Helen Price",
-    reason: "Moderate impact; close to client monitoring threshold",
+    reason: "Approaching configured funding monitoring threshold",
     previousFunding: "104.0%",
     liabilities: "£485m",
     hedgeRule: "Above minimum rule",
@@ -119,7 +119,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
         <span className="brand-divider" />
         <div>
           <div className="brand-product">Track</div>
-          <small>Client intelligence</small>
+          <small>Scheme monitoring</small>
         </div>
       </div>
     </div>
@@ -347,11 +347,7 @@ export default function Home() {
                     <strong>{selected.funding}</strong>
                     <em>{selected.move} · 4 Aug, 10:46am</em>
                   </div>
-                  <div>
-                    <span>Funding trigger</span>
-                    <strong>&lt;90%</strong>
-                    <em className="breached">Breached</em>
-                  </div>
+                  <ReviewBasisMetric scheme={selected} />
                   <div>
                     <span>Interest-rate hedge</span>
                     <strong>{selected.hedge}</strong>
@@ -413,7 +409,7 @@ export default function Home() {
                 <div className="email-fields">
                   <div><span>To</span><strong>{selected.recipient}</strong></div>
                   <div><span>Cc</span><strong>clientteam@lcp.com</strong></div>
-                  <div><span>Subject</span><strong>Market update: gilt yield movement and your scheme</strong></div>
+                  <div><span>Subject</span><strong>Market update: gilt yields and the {selected.name}</strong></div>
                 </div>
                 {editing ? (
                   <textarea
@@ -451,7 +447,7 @@ export default function Home() {
                   <div className="avatar avatar-photo alex" />
                   <div><strong>{REVIEWER}</strong><span>Authorised reviewer · makes the final decision</span></div>
                 </div>
-                <div className={`ownership-status ${selected.id === "westbridge" ? "overdue" : ""}`}>{selected.id === "westbridge" ? "Review overdue · reminder sent" : "Awaiting Alex’s review"}</div>
+                <div className={`ownership-status ${selected.id === "westbridge" ? "overdue" : ""}`}>{selected.id === "westbridge" ? "Review overdue · reminder sent" : "Awaiting Alex Morgan’s review"}</div>
                 <div className="deadline">
                   <span>Review deadline</span>
                   <strong>{selected.id === "westbridge" ? "Overdue since 4:00pm" : "Today by 4:00pm"}</strong>
@@ -460,8 +456,8 @@ export default function Home() {
               <section className="panel confidence-panel">
                 <div className="confidence-heading">
                   <div>
-                    <p className="eyebrow">Decision confidence</p>
-                    <strong>Evidence complete</strong>
+                    <p className="eyebrow">Evidence completeness</p>
+                    <strong>Complete</strong>
                   </div>
                   <span>High</span>
                 </div>
@@ -480,6 +476,8 @@ export default function Home() {
                 <div><span>10:49</span><p>Market and scheme source data validated</p></div>
                 <div><span>10:51</span><p>Draft created and assigned to {selected.owner}</p></div>
                 {selected.id === "westbridge" && <><div><span>16:00</span><p>Consultant review deadline passed</p></div><div><span>16:01</span><p>Automated reminder sent to James Cole</p></div></>}
+                {currentDecision === "Approved" && <div><span>Now</span><p>Client communication approved by Alex Morgan</p></div>}
+                {currentDecision === "Returned for revision" && <div><span>Now</span><p>Draft returned to {selected.owner} for revision</p></div>}
               </section>
             </aside>
           </div>
@@ -656,7 +654,7 @@ export default function Home() {
           <div className="pilot-measures">
             <span><b>01</b><i><strong>&lt;5 min</strong>Time to first draft</i></span>
             <span><b>02</b><i><strong>Low</strong>Consultant edit rate</i></span>
-            <span className="coverage-measure"><b>03</b><i><strong>No missed trigger breaches</strong>Every scheme meeting a pilot rule enters the review queue</i></span>
+            <span className="coverage-measure"><b>03</b><i><strong>All triggered schemes captured</strong>Every scheme meeting a pilot rule enters the review queue</i></span>
             <span><b>04</b><i><strong>&gt;95%</strong>Factual accuracy</i></span>
           </div>
         </section>
@@ -688,13 +686,39 @@ export default function Home() {
   );
 }
 
+function getReviewBasis(scheme: Scheme) {
+  if (scheme.id === "riverside") return { label: "Funding trigger", value: "<90%", status: "Triggered", className: "triggered" };
+  if (scheme.id === "xyz") return { label: "Review basis", value: "Material impact", status: "Prioritised", className: "triggered" };
+  if (scheme.id === "northstar") return { label: "Review basis", value: "Near threshold", status: "Monitored", className: "" };
+  return { label: "Review deadline", value: "4:00pm", status: "Overdue", className: "overdue" };
+}
+
+function ReviewBasisMetric({ scheme }: { scheme: Scheme }) {
+  const basis = getReviewBasis(scheme);
+  return (
+    <div>
+      <span>{basis.label}</span>
+      <strong>{basis.value}</strong>
+      <em className={basis.className}>{basis.status}</em>
+    </div>
+  );
+}
+
+function getReviewEvidence(scheme: Scheme): string[] {
+  if (scheme.id === "riverside") return ["Funding monitoring trigger", "Below 90%", "Client monitoring rule", "Current configuration", "Rule", "Triggered"];
+  if (scheme.id === "xyz") return ["Review prioritisation", "Material impact and low hedge coverage", "Track prioritisation", "4 Aug 2026 · 10:47am", "Workflow rule", "Prioritised"];
+  if (scheme.id === "northstar") return ["Monitoring position", "Approaching configured funding threshold", "Client monitoring rule", "Current configuration", "Rule", "Monitored"];
+  return ["Consultant review deadline", "4 Aug 2026 · 4:00pm", "Track workflow", "Reminder sent at 4:01pm", "Workflow status", "Overdue"];
+}
+
 function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }) {
+  const reviewEvidence = getReviewEvidence(scheme);
   const sources = [
     ["30-year gilt yield movement", "4.93% → 4.68% (−25bp)", "Bloomberg", "4 Aug 2026 · 10:46am", "Market data", "Verified"],
-    ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Visualise estimate", "Available"],
+    ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Visualise estimate", "Supplied by Visualise"],
     ["Liability value", scheme.liabilities, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
     ["Interest-rate hedge", scheme.hedge, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
-    ["Funding trigger", "Below 90%", "Client monitoring rule", "Current configuration", "Rule", "Breached"],
+    reviewEvidence,
   ];
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
@@ -703,7 +727,7 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
           <div><p className="eyebrow">Evidence</p><h2 id="source-title">Source pack</h2></div>
           <button onClick={onClose} aria-label="Close source pack">×</button>
         </div>
-        <p className="modal-intro">Evidence supporting the {scheme.name} draft. Visualise supplies the estimated funding position; Track uses it to identify the trigger breach, prioritise the review and prepare the communication.</p>
+        <p className="modal-intro">Evidence supporting the {scheme.name} draft. Visualise supplies the estimated funding position; Track uses it to identify when a monitoring rule is met, prioritise the review and prepare the communication.</p>
         <div className="source-table">
           <div className="source-table-head"><span>Evidence</span><span>Source / system</span><span>As at</span><span>Data type</span><span>Validation</span></div>
           {sources.map(([evidence, value, system, date, dataType, status]) => (

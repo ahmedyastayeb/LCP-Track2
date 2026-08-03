@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LCP Track | Client intelligence concept",
+  title: "LCP Track | Scheme monitoring dashboard",
   description:
     "A concept prototype for controlled, consultant-led client communications following material market movements.",
   icons: {
