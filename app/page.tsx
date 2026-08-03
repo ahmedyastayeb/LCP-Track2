@@ -588,9 +588,9 @@ export default function Home() {
               </svg>
               <span className="chart-start-value">09:00 · 4.93%</span>
               <span className="chart-end-value">10:46 · 4.68%</span>
-              <span className="chart-trigger-label">25 bp movement threshold met</span>
             </div>
             <div className="chart-labels"><span>09:00</span><span>09:30</span><span>10:00</span><span>10:30</span><span>10:46</span></div>
+            <div className="chart-trigger-note"><span aria-hidden="true">✓</span> 25 bp movement threshold met</div>
             <div className="market-source-label"><span>Total change: −0.25 percentage points (−25 bps)</span><span>Bloomberg · 4 Aug 2026 · 10:46am</span></div>
           </div>
         </section>
@@ -711,15 +711,15 @@ export default function Home() {
             <p>Start with significant gilt movements at no extra charge, then assess whether Track belongs in the core service or a premium monitoring tier.</p>
           </div>
           <div className="pilot-measures">
-            <span><b>01</b><i><strong>≤5 minutes</strong>Event detection to first draft</i></span>
-            <span><b>02</b><i><strong>Low edit rate</strong>CCL changes needed before approval</i></span>
-            <span className="coverage-measure"><b>03</b><i><strong>100% coverage</strong>Triggered schemes entering the review queue</i></span>
-            <span><b>04</b><i><strong>&gt;95% accurate</strong>Source-backed facts correctly reproduced</i></span>
+            <span><b>01</b><i><strong>No missed schemes</strong>Compare Track with the CCL’s manual event review</i></span>
+            <span><b>02</b><i><strong>Useful alerts</strong>CCLs confirm each flag was worth reviewing</i></span>
+            <span><b>03</b><i><strong>Low review effort</strong>Measure time and edits needed before a decision</i></span>
+            <span><b>04</b><i><strong>Actionable outcomes</strong>Record whether a review leads to client contact or action</i></span>
           </div>
           <div className="future-scope">
             <strong>Future scope</strong>
             <span>Extend to defined, reliably sourced events such as manager departures, fund suspensions, credit changes and regulation.</span>
-            <span>The macro team can publish one verified market update, while Track identifies which client teams may need further analysis or action.</span>
+            <span>The macro team shares one verified market view; Track shows which client teams may need deeper analysis.</span>
           </div>
         </section>
       </div>
