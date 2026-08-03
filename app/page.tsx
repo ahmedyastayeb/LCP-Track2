@@ -54,7 +54,7 @@ const schemes: Scheme[] = [
     reason: "Prioritised due to material estimated funding impact and low hedge coverage",
     previousFunding: "around 95%",
     liabilities: "£360m",
-    liabilityImpact: "approximately £24m increase",
+    liabilityImpact: "£24m",
     recommendedTrigger: "3pp estimated funding fall",
     recipient: "XYZ Trustee Board",
   },
@@ -63,14 +63,14 @@ const schemes: Scheme[] = [
     name: "Riverside Retirement Plan",
     status: "Ready for review",
     priority: "High",
-    funding: "around 89%",
-    move: "around −1pp",
+    funding: "around 88%",
+    move: "around −2pp",
     hedge: "72%",
     owner: "Daniel Reed",
     reason: "90% funding monitoring trigger met",
     previousFunding: "around 90%",
     liabilities: "£214m",
-    liabilityImpact: "approximately £14m increase",
+    liabilityImpact: "£14m",
     recommendedTrigger: "Below 90% funding",
     recipient: "Riverside Trustee Board",
   },
@@ -86,7 +86,7 @@ const schemes: Scheme[] = [
     reason: "Approaching configured funding monitoring threshold",
     previousFunding: "around 104%",
     liabilities: "£485m",
-    liabilityImpact: "approximately £18m increase",
+    liabilityImpact: "£18m",
     recommendedTrigger: "Below 102% funding",
     recipient: "Northstar Trustee Board",
   },
@@ -102,7 +102,7 @@ const schemes: Scheme[] = [
     reason: "Client Care Leader review overdue · reminder sent",
     previousFunding: "around 99%",
     liabilities: "£172m",
-    liabilityImpact: "approximately £6m increase",
+    liabilityImpact: "£6m",
     recommendedTrigger: "1pp estimated funding fall",
     recipient: "Westbridge Trustee Board",
   },
@@ -113,7 +113,7 @@ return `Dear Trustees,
 
 You may have seen that long-dated gilt yields fell by around 25 basis points this morning following lower-than-expected UK inflation data (source: Bloomberg, 4 August 2026 at 10:46am).
 
-Visualise indicates that the ${scheme.name}'s funding level is estimated to have fallen from ${scheme.previousFunding} to ${scheme.funding}. Its liabilities are estimated to have increased by ${scheme.liabilityImpact}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
+Visualise indicates that the ${scheme.name}'s funding level is estimated to have fallen from ${scheme.previousFunding} to ${scheme.funding}. Its liabilities are estimated to have increased by approximately ${scheme.liabilityImpact}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
 
 This is an indicative Visualise estimate using scheme data as at 30 June 2026, rather than a formal actuarial funding update. We do not recommend any immediate action, but we suggest discussing whether the current hedging position remains appropriate at the next investment meeting.
 
@@ -402,7 +402,7 @@ export default function Home() {
                   </div>
                   <div>
                     <span>Estimated liability impact</span>
-                    <strong>+{selected.liabilityImpact.match(/£[^ ]+/)?.[0] ?? "—"}</strong>
+                    <strong>+{selected.liabilityImpact}</strong>
                     <em>Approximate Visualise estimate</em>
                   </div>
                 </div>
@@ -417,7 +417,7 @@ export default function Home() {
                     <p>
                       With {selected.hedge} interest-rate hedging, matching assets are
                       estimated to have risen by less than liabilities following the
-                      fall in yields. Visualise estimates liabilities increased by {selected.liabilityImpact}.
+                      fall in yields. Visualise estimates liabilities increased by approximately {selected.liabilityImpact}.
                     </p>
                   </div>
                   <span>Visualise estimate</span>
@@ -559,7 +559,7 @@ export default function Home() {
 
         <section className="event-hero" id="active-event">
           <div className="event-copy">
-            <div className="live-tag"><span /> Intraday event · detected 10:46am</div>
+            <div className="live-tag"><span /> Material event · detected 10:46am</div>
             <h2>Long-dated gilt yields fall 25 bps</h2>
             <p>
               One live summary brings the market event, tailored client triggers,
@@ -616,8 +616,8 @@ export default function Home() {
         <section className="executive-strip" aria-label="Event summary">
           <div className="summary-intro">
             <p className="eyebrow">Event readiness</p>
-            <strong>Continuous, tailored client awareness</strong>
-            <small>Intraday events are prioritised using each client’s approved monitoring thresholds.</small>
+            <strong>Timely, tailored consultant awareness</strong>
+            <small>Material market events are prioritised using each client’s approved monitoring thresholds.</small>
           </div>
           <div className="summary-metric">
             <span>Coverage</span>
@@ -711,15 +711,15 @@ export default function Home() {
             <p>Start with significant gilt movements at no extra charge, then assess whether Track belongs in the core service or a premium monitoring tier.</p>
           </div>
           <div className="pilot-measures">
-            <span><b>01</b><i><strong>≤5 min</strong>Time to first draft</i></span>
-            <span><b>02</b><i><strong>Target: low</strong>Client Care Leader edit rate</i></span>
-            <span className="coverage-measure"><b>03</b><i><strong>All triggered schemes captured</strong>Every scheme meeting a pilot rule enters the review queue</i></span>
-            <span><b>04</b><i><strong>&gt;95%</strong>Factual accuracy</i></span>
+            <span><b>01</b><i><strong>≤5 minutes</strong>Event detection to first draft</i></span>
+            <span><b>02</b><i><strong>Low edit rate</strong>CCL changes needed before approval</i></span>
+            <span className="coverage-measure"><b>03</b><i><strong>100% coverage</strong>Triggered schemes entering the review queue</i></span>
+            <span><b>04</b><i><strong>&gt;95% accurate</strong>Source-backed facts correctly reproduced</i></span>
           </div>
           <div className="future-scope">
             <strong>Future scope</strong>
             <span>Extend to defined, reliably sourced events such as manager departures, fund suspensions, credit changes and regulation.</span>
-            <span>The macro team can publish verified intelligence once and see which client teams need further analysis.</span>
+            <span>The macro team can publish one verified market update, while Track identifies which client teams may need further analysis or action.</span>
           </div>
         </section>
       </div>
@@ -788,12 +788,13 @@ function getReviewEvidence(scheme: Scheme): string[] {
 }
 
 function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }) {
+  const [selectedEvidence, setSelectedEvidence] = useState("Estimated funding position");
   const reviewEvidence = getReviewEvidence(scheme);
   const sources = [
     ["30-year gilt yield movement", "4.93% → 4.68% (−25bp)", "Bloomberg", "4 Aug 2026 · 10:46am", "Market data", "Verified"],
     ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Approximate estimate", "Supplied by Visualise"],
     ["Liability value", scheme.liabilities, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
-    ["Estimated liability impact", `Increase of ${scheme.liabilityImpact}`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Approximate estimate", "Supplied by Visualise"],
+    ["Estimated liability impact", `Approximately ${scheme.liabilityImpact} increase`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Approximate estimate", "Supplied by Visualise"],
     ["Interest-rate hedge", scheme.hedge, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
     reviewEvidence,
   ];
@@ -808,12 +809,13 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
         <div className="source-table">
           <div className="source-table-head"><span>Evidence</span><span>Source / system</span><span>As at</span><span>Data type</span><span>Validation</span></div>
           {sources.map(([evidence, value, system, date, dataType, status]) => (
-            <div className="source-table-row" key={evidence}>
+            <button type="button" className={`source-table-row${selectedEvidence === evidence ? " selected" : ""}`} key={evidence} onClick={() => setSelectedEvidence(evidence)} aria-pressed={selectedEvidence === evidence}>
               <span><strong>{evidence}</strong><small>{value}</small></span>
               <span>{system}</span><span>{date}</span><span>{dataType}</span><em>{status}</em>
-            </div>
+            </button>
           ))}
         </div>
+        <div className="source-detail" aria-live="polite"><strong>{selectedEvidence}</strong><span>This input is traceable to the named source and date above. It is available for the Client Care Leader to inspect before deciding whether the draft is appropriate.</span></div>
         <div className="threshold-governance"><strong>Client-specific monitoring thresholds</strong><span>Recommended by the modelling team using the scheme’s funding position, objectives, hedge, liquidity and risk tolerance, then reviewed and approved by the Client Care Leader.</span></div>
         <div className="methodology-note"><strong>How Track uses this evidence</strong><span>Track does not recalculate or approve the funding level. It applies approved client-specific monitoring rules to the broad Visualise estimate, explains the relevant context and prepares a tailored draft for the Client Care Leader to review.</span></div>
         <div className="source-summary"><span>✓</span><p><strong>Source validation completed</strong><small>Required inputs are present, correctly dated and mapped to {scheme.name}. The Client Care Leader reviews and approves the client communication, not the Visualise estimate.</small></p></div>

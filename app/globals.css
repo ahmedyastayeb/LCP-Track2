@@ -133,8 +133,8 @@ h1, h2, p { margin-top: 0; }
 .chart circle { fill: var(--cyan); stroke: white; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .chart .end-point { fill: #ef7d3c; }
 .chart-start-value, .chart-end-value { position: absolute; color: #eef6fb; background: rgba(13,28,49,.86); padding: 2px 4px; border-radius: 2px; font-size: 7px; font-weight: 700; z-index: 2; }
-.chart-start-value { left: 45px; top: 4px; }
-.chart-end-value { right: 6px; bottom: 4px; color: #ffd0b1; }
+.chart-start-value { left: 52px; top: 25px; }
+.chart-end-value { right: 10px; top: 46px; color: #ffd0b1; }
 .chart-trigger-label { position: absolute; right: 7px; top: 6px; color: #ffd0b1; background: rgba(17,29,53,.94); border: 1px solid rgba(255,173,120,.4); padding: 3px 6px; border-radius: 3px; font-size: 7px; font-weight: 700; white-space: nowrap; z-index: 3; }
 .chart-labels { display: flex; justify-content: space-between; color: #9babc0; font-size: 8px; margin: 6px 0 0 38px; }
 .market-source-label { width: 100%; display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: #b7c4d4; font-size: 10px; letter-spacing: .1px; }
@@ -203,7 +203,7 @@ h1, h2, p { margin-top: 0; }
 .pilot-panel h2 { font-size: 18px; margin: 0 0 7px; }
 .pilot-panel > div:first-child > p:last-child { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0; }
 .pilot-measures { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pilot-measures span { display: flex; align-items: center; gap: 11px; background: var(--cyan-wash); border: 1px solid #dfeff2; border-radius: 5px; padding: 11px 12px; font-size: 10px; color: #4d5b6e; }
+.pilot-measures span { display: flex; align-items: flex-start; gap: 11px; min-height: 62px; background: var(--cyan-wash); border: 1px solid #dfeff2; border-radius: 5px; padding: 11px 12px; font-size: 10px; color: #4d5b6e; }
 .pilot-measures b { color: var(--cyan-dark); font-size: 9px; letter-spacing: .5px; }
 .pilot-measures i { display: flex; flex-direction: column; gap: 2px; font-style: normal; }
 .pilot-measures i strong { color: var(--ink); font-size: 11px; }
@@ -381,7 +381,7 @@ h1, h2, p { margin-top: 0; }
 .notification-list button:hover { background: #f5fafb; }
 .notification-list strong { font-size: 13px; line-height: 1.35; }
 .notification-list span { color: var(--muted); font-size: 13px; line-height: 1.35; }
-.modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; background: rgba(13,23,43,.58); backdrop-filter: blur(3px); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; overflow-y: auto; padding: 24px; background: rgba(13,23,43,.58); backdrop-filter: blur(3px); }
 .modal { width: min(620px, 100%); background: white; border-radius: 9px; padding: 26px; box-shadow: 0 24px 70px rgba(8,15,28,.3); }
 .modal-head { display: flex; justify-content: space-between; align-items: start; }
 .modal-head h2 { margin: 0; font-size: 24px; }
@@ -401,16 +401,22 @@ h1, h2, p { margin-top: 0; }
 .audit-footer span { color: #758195; font-size: 9px; }
 .audit-footer .button { white-space: nowrap; }
 .modal-intro { margin: 14px 0 18px; color: var(--muted); font-size: 11px; line-height: 1.55; }
-.source-modal { width: min(1040px, 100%); }
+.source-modal { width: min(1040px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; padding-top: 0; }
+.source-modal .modal-head { position: sticky; top: 0; z-index: 4; margin: 0 -26px; padding: 22px 26px 14px; background: white; border-bottom: 1px solid #edf0f3; }
 .source-table { border: 1px solid #e1e6ec; border-radius: 6px; overflow: hidden; }
 .source-table-head, .source-table-row { display: grid; grid-template-columns: 1.3fr 1.15fr .9fr .85fr .72fr; gap: 12px; align-items: center; padding: 11px 14px; }
 .source-table-head { background: #f6f8fa; color: #687589; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
-.source-table-row { border-top: 1px solid #e8ebef; font-size: 10px; }
+.source-table-row { width: 100%; border: 0; border-top: 1px solid #e8ebef; background: white; color: var(--ink); text-align: left; font: inherit; font-size: 10px; cursor: pointer; }
+.source-table-row:hover { background: #f7fbfc; }
+.source-table-row.selected { background: var(--cyan-wash); box-shadow: inset 3px 0 var(--cyan); }
 .source-table-row > span:first-child { display: flex; flex-direction: column; gap: 3px; }
 .source-table-row strong { font-size: 10px; }
 .source-table-row small { color: #7a8596; }
 .source-table-row em { justify-self: start; color: var(--green); background: #e9f5f0; font-style: normal; font-weight: 700; border-radius: 11px; padding: 5px 7px; font-size: 9px; white-space: nowrap; }
 .source-table-row:last-child em { color: #9a541d; background: #fff4e8; }
+.source-detail { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border: 1px solid #d9e7eb; border-radius: 5px; background: #fbfeff; }
+.source-detail strong { font-size: 11px; }
+.source-detail span { color: #687589; font-size: 10px; line-height: 1.45; }
 .methodology-note { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #dce5ec; border-left: 3px solid var(--cyan); border-radius: 5px; background: #f8fbfc; }
 .methodology-note strong { font-size: 10px; }
 .methodology-note span { color: #687589; font-size: 9px; line-height: 1.45; }
@@ -422,7 +428,7 @@ h1, h2, p { margin-top: 0; }
 .source-summary p { display: flex; flex-direction: column; gap: 3px; margin: 0; }
 .source-summary strong { font-size: 10px; }
 .source-summary small { color: #65766d; font-size: 9px; }
-.modal-actions { margin-top: 18px; display: flex; justify-content: flex-end; }
+.modal-actions { margin: 18px -26px -26px; padding: 14px 26px; position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: flex-end; background: white; border-top: 1px solid #edf0f3; }
 
 @media (max-width: 900px) {
   .topbar { padding: 0 20px; gap: 20px; }
@@ -497,4 +503,6 @@ h1, h2, p { margin-top: 0; }
   .modal-row { grid-template-columns: 42px 1fr; }
   .modal-row i { display: none; }
   .audit-footer { align-items: flex-start; flex-direction: column; }
+  .modal-backdrop { padding: 10px; place-items: start center; }
+  .source-modal { max-height: calc(100dvh - 20px); }
 }
