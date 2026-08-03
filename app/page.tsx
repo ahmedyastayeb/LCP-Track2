@@ -36,6 +36,8 @@ type Scheme = {
   reason: string;
   previousFunding: string;
   liabilities: string;
+  liabilityImpact: string;
+  recommendedTrigger: string;
   recipient: string;
 };
 
@@ -45,13 +47,15 @@ const schemes: Scheme[] = [
     name: "XYZ Pension Scheme",
     status: "Ready for review",
     priority: "High",
-    funding: "92.4%",
-    move: "−2.1pp",
+    funding: "around 92%",
+    move: "around −3pp",
     hedge: "61%",
     owner: "Sophie Bennett",
     reason: "Prioritised due to material estimated funding impact and low hedge coverage",
-    previousFunding: "94.5%",
+    previousFunding: "around 95%",
     liabilities: "£360m",
+    liabilityImpact: "approximately £24m increase",
+    recommendedTrigger: "3pp estimated funding fall",
     recipient: "XYZ Trustee Board",
   },
   {
@@ -59,13 +63,15 @@ const schemes: Scheme[] = [
     name: "Riverside Retirement Plan",
     status: "Ready for review",
     priority: "High",
-    funding: "88.7%",
-    move: "−1.6pp",
+    funding: "around 89%",
+    move: "around −1pp",
     hedge: "72%",
     owner: "Daniel Reed",
     reason: "90% funding monitoring trigger met",
-    previousFunding: "90.3%",
+    previousFunding: "around 90%",
     liabilities: "£214m",
+    liabilityImpact: "approximately £14m increase",
+    recommendedTrigger: "Below 90% funding",
     recipient: "Riverside Trustee Board",
   },
   {
@@ -73,13 +79,15 @@ const schemes: Scheme[] = [
     name: "Northstar Pension Fund",
     status: "Ready for review",
     priority: "Medium",
-    funding: "103.2%",
-    move: "−0.8pp",
+    funding: "around 103%",
+    move: "around −1pp",
     hedge: "86%",
     owner: "Helen Price",
     reason: "Approaching configured funding monitoring threshold",
-    previousFunding: "104.0%",
+    previousFunding: "around 104%",
     liabilities: "£485m",
+    liabilityImpact: "approximately £18m increase",
+    recommendedTrigger: "Below 102% funding",
     recipient: "Northstar Trustee Board",
   },
   {
@@ -87,13 +95,15 @@ const schemes: Scheme[] = [
     name: "Westbridge DB Scheme",
     status: "Review overdue",
     priority: "Medium",
-    funding: "97.8%",
-    move: "−0.7pp",
+    funding: "around 98%",
+    move: "around −1pp",
     hedge: "89%",
     owner: "James Cole",
     reason: "Client Care Leader review overdue · reminder sent",
-    previousFunding: "98.5%",
+    previousFunding: "around 99%",
     liabilities: "£172m",
+    liabilityImpact: "approximately £6m increase",
+    recommendedTrigger: "1pp estimated funding fall",
     recipient: "Westbridge Trustee Board",
   },
 ];
@@ -103,7 +113,7 @@ return `Dear Trustees,
 
 You may have seen that long-dated gilt yields fell by around 25 basis points this morning following lower-than-expected UK inflation data (source: Bloomberg, 4 August 2026 at 10:46am).
 
-Visualise indicates that the ${scheme.name}'s funding level is estimated to have fallen from ${scheme.previousFunding} to around ${scheme.funding}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
+Visualise indicates that the ${scheme.name}'s funding level is estimated to have fallen from ${scheme.previousFunding} to ${scheme.funding}. Its liabilities are estimated to have increased by ${scheme.liabilityImpact}. The scheme's interest-rate hedge is currently ${scheme.hedge}, so its liabilities are likely to have risen by more than the value of its matching assets.
 
 This is an indicative Visualise estimate using scheme data as at 30 June 2026, rather than a formal actuarial funding update. We do not recommend any immediate action, but we suggest discussing whether the current hedging position remains appropriate at the next investment meeting.
 
@@ -111,7 +121,7 @@ Please let us know if you would like to arrange a call.
 
 Kind regards,
 ${scheme.owner}
-Investment Consultant`;
+Client Care Leader`;
 }
 
 function Logo() {
@@ -222,7 +232,7 @@ export default function Home() {
   const validationChecks = selected
     ? [
         ["Correct client and scheme", email.includes(selected.name)],
-        ["Figures traced to source", email.includes(selected.previousFunding) && email.includes(selected.funding) && email.includes(selected.hedge)],
+        ["Figures traced to source", email.includes(selected.previousFunding) && email.includes(selected.funding) && email.includes(selected.hedge) && email.includes(selected.liabilityImpact)],
         ["Data dates included", email.includes("30 June 2026")],
         ["Estimate clearly labelled", /estimate/i.test(email)],
         ["Required caveats retained", /estimate/i.test(email) && /do not recommend any immediate action/i.test(email)],
@@ -368,14 +378,14 @@ export default function Home() {
                   </div>
                   <span className="data-date">Confirmed scheme data · 30 Jun 2026</span>
                 </div>
-                <div className="metrics metrics-five">
+                <div className="metrics metrics-six">
                   <div>
-                    <span>Confirmed funding</span>
+                    <span>Previous estimate</span>
                     <strong>{selected.previousFunding}</strong>
                     <em>At 30 Jun 2026</em>
                   </div>
                   <div>
-                    <span>Estimated funding</span>
+                    <span>Current estimate</span>
                     <strong>{selected.funding}</strong>
                     <em>{selected.move} · 4 Aug, 10:46am</em>
                   </div>
@@ -390,6 +400,11 @@ export default function Home() {
                     <strong>{selected.liabilities}</strong>
                     <em>At 30 Jun 2026</em>
                   </div>
+                  <div>
+                    <span>Estimated liability impact</span>
+                    <strong>+{selected.liabilityImpact.match(/£[^ ]+/)?.[0] ?? "—"}</strong>
+                    <em>Approximate Visualise estimate</em>
+                  </div>
                 </div>
                 <div className="scheme-source-row">
                   <span>Source: LCP Visualise</span>
@@ -402,13 +417,13 @@ export default function Home() {
                     <p>
                       With {selected.hedge} interest-rate hedging, matching assets are
                       estimated to have risen by less than liabilities following the
-                      fall in yields.
+                      fall in yields. Visualise estimates liabilities increased by {selected.liabilityImpact}.
                     </p>
                   </div>
                   <span>Visualise estimate</span>
                 </div>
                 <button className="source-pack-button" onClick={() => setSourceOpen(true)}>
-                  <span><b>Source pack</b><small>5 traceable inputs · market, Visualise and monitoring evidence</small></span>
+                  <span><b>Source pack</b><small>6 traceable inputs covering market data, Visualise estimates and monitoring triggers</small></span>
                   <span>Review evidence →</span>
                 </button>
               </section>
@@ -441,7 +456,7 @@ export default function Home() {
                 <div className="email-fields">
                   <div><span>To</span><strong>{selected.recipient}</strong></div>
                   <div><span>From</span><strong>{selected.owner} · Client Care Leader</strong></div>
-                  <div><span>Cc</span><strong>Relevant LCP client team</strong></div>
+                  <div><span>Cc</span><strong>All relevant LCP client-team members</strong></div>
                   <div><span>Subject</span><strong>Market update: gilt yields and the {selected.name}</strong></div>
                 </div>
                 {editing ? (
@@ -544,11 +559,11 @@ export default function Home() {
 
         <section className="event-hero" id="active-event">
           <div className="event-copy">
-            <div className="live-tag"><span /> Active event · detected 10:46am</div>
+            <div className="live-tag"><span /> Intraday event · detected 10:46am</div>
             <h2>Long-dated gilt yields fall 25 bps</h2>
             <p>
-              Lower-than-expected UK inflation data has affected schemes
-              differently depending on their hedge position.
+              One live summary brings the market event, tailored client triggers,
+              affected schemes and actions together for the Client Care Leader.
             </p>
             <div className="event-stats">
               <div><strong>4</strong><span>Schemes flagged</span></div>
@@ -583,17 +598,17 @@ export default function Home() {
         <section className="control-layer" aria-label="Workflow controls">
           <div>
             <span className="control-icon" aria-hidden="true">R</span>
-            <p><strong>Rule-led detection</strong><small>25 bp yield-movement threshold met</small></p>
+            <p><strong>Tailored triggers</strong><small>Client-specific rules identify relevant events</small></p>
             <em>Triggered</em>
           </div>
           <div>
             <span className="control-icon" aria-hidden="true">D</span>
-            <p><strong>Approved data only</strong><small>4 of 4 source packs current</small></p>
+            <p><strong>One consultant view</strong><small>Market, scheme and action data in one place</small></p>
             <em>Validated</em>
           </div>
           <div>
             <span className="control-icon" aria-hidden="true">H</span>
-            <p><strong>CCL approval</strong><small>The Client Care Leader reviews and sends</small></p>
+            <p><strong>CCL control</strong><small>Reviews, approves and sends the communication</small></p>
             <em>Required</em>
           </div>
         </section>
@@ -601,8 +616,8 @@ export default function Home() {
         <section className="executive-strip" aria-label="Event summary">
           <div className="summary-intro">
             <p className="eyebrow">Event readiness</p>
-            <strong>All affected schemes accounted for</strong>
-            <small>Prioritised using funding impact, hedge position and client thresholds.</small>
+            <strong>Continuous, tailored client awareness</strong>
+            <small>Intraday events are prioritised using each client’s approved monitoring thresholds.</small>
           </div>
           <div className="summary-metric">
             <span>Coverage</span>
@@ -653,7 +668,7 @@ export default function Home() {
                   <i aria-hidden="true" className={scheme.priority === "High" ? "priority high-dot" : "priority"} />
                   <span><strong>{scheme.name}</strong><small>{scheme.reason}</small></span>
                 </span>
-                <span><strong>{scheme.move}</strong><small>Funding move</small></span>
+                <span><strong>{scheme.funding}</strong><small>{scheme.move} estimate</small></span>
                 <span><strong>{scheme.hedge}</strong><small>Interest rate</small></span>
                 <span><strong>{scheme.owner}</strong><small>Client Care Leader</small></span>
                 <span><em className={`status ${(resolved[scheme.id] || scheme.status).toLowerCase().replaceAll(" ", "-")}`}>{scheme.id === "westbridge" && !resolved[scheme.id] ? "Review overdue · reminder sent" : resolved[scheme.id] || scheme.status}</em></span>
@@ -673,21 +688,38 @@ export default function Home() {
         </section>
 
         <div className="principle-strip">
-          <div><span className="number">1</span><p><strong>Rules identify</strong> where attention is needed</p></div>
-          <div><span className="number">2</span><p><strong>AI explains</strong> the potential impact</p></div>
-          <div><span className="number">3</span><p><strong>Client Care Leaders decide</strong> what reaches the client</p></div>
+          <div><span className="number">1</span><p><strong>Tailored triggers identify</strong> where attention is needed</p></div>
+          <div><span className="number">2</span><p><strong>One summary keeps CCLs informed</strong> without waiting for a scheduled market update</p></div>
+          <div><span className="number">3</span><p><strong>Client Care Leaders decide</strong> what reaches each client</p></div>
         </div>
+        <section className="proposition-gap" aria-label="How Track improves existing monitoring">
+          <div>
+            <p className="eyebrow">The monitoring gap</p>
+            <strong>Existing alerts can identify a configured trigger for an individual scheme.</strong>
+            <span>Consultants still need to connect the market event, affected clients, priorities and follow-up across separate information.</span>
+          </div>
+          <div>
+            <p className="eyebrow">What Track adds</p>
+            <strong>One continuously updated view for each Client Care Leader.</strong>
+            <span>Tailored triggers identify relevant clients, evidence is brought together and tailored communication is prepared as an optional next step.</span>
+          </div>
+        </section>
         <section className="pilot-panel">
           <div>
             <p className="eyebrow">Controlled pilot</p>
             <h2>Prove value before expanding coverage</h2>
-            <p>Start with significant gilt movements and internal drafts for a small scheme group.</p>
+            <p>Start with significant gilt movements at no extra charge, then assess whether Track belongs in the core service or a premium monitoring tier.</p>
           </div>
           <div className="pilot-measures">
             <span><b>01</b><i><strong>≤5 min</strong>Time to first draft</i></span>
             <span><b>02</b><i><strong>Target: low</strong>Client Care Leader edit rate</i></span>
             <span className="coverage-measure"><b>03</b><i><strong>All triggered schemes captured</strong>Every scheme meeting a pilot rule enters the review queue</i></span>
             <span><b>04</b><i><strong>&gt;95%</strong>Factual accuracy</i></span>
+          </div>
+          <div className="future-scope">
+            <strong>Future scope</strong>
+            <span>Extend to defined, reliably sourced events such as manager departures, fund suspensions, credit changes and regulation.</span>
+            <span>The macro team can publish verified intelligence once and see which client teams need further analysis.</span>
           </div>
         </section>
       </div>
@@ -733,9 +765,9 @@ export default function Home() {
 }
 
 function getReviewBasis(scheme: Scheme) {
-  if (scheme.id === "riverside") return { label: "Funding trigger", value: "<90%", status: "Triggered", className: "triggered" };
-  if (scheme.id === "xyz") return { label: "Review basis", value: "Material impact", status: "Prioritised", className: "triggered" };
-  if (scheme.id === "northstar") return { label: "Review basis", value: "Near threshold", status: "Monitored", className: "" };
+  if (scheme.id === "riverside") return { label: "Recommended trigger", value: "Below 90%", status: "Triggered", className: "triggered" };
+  if (scheme.id === "xyz") return { label: "Recommended trigger", value: "3pp fall", status: "Triggered", className: "triggered" };
+  if (scheme.id === "northstar") return { label: "Recommended trigger", value: "Below 102%", status: "Near threshold", className: "" };
   return { label: "Review deadline", value: "4:00pm", status: "Overdue", className: "overdue" };
 }
 
@@ -751,18 +783,17 @@ function ReviewBasisMetric({ scheme }: { scheme: Scheme }) {
 }
 
 function getReviewEvidence(scheme: Scheme): string[] {
-  if (scheme.id === "riverside") return ["Funding monitoring trigger", "Below 90%", "Client monitoring rule", "Current configuration", "Rule", "Triggered"];
-  if (scheme.id === "xyz") return ["Review prioritisation", "Material impact and low hedge coverage", "Track prioritisation", "4 Aug 2026 · 10:47am", "Workflow rule", "Prioritised"];
-  if (scheme.id === "northstar") return ["Monitoring position", "Approaching configured funding threshold", "Client monitoring rule", "Current configuration", "Rule", "Monitored"];
-  return ["Client Care Leader review deadline", "4 Aug 2026 · 4:00pm", "Track workflow", "Reminder sent at 4:01pm", "Workflow status", "Overdue"];
+  const status = scheme.id === "northstar" ? "Near threshold" : "Triggered";
+  return ["Client-specific monitoring trigger", scheme.recommendedTrigger, "Modelling team recommendation", "Reviewed by Client Care Leader", "Tailored rule", status];
 }
 
 function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }) {
   const reviewEvidence = getReviewEvidence(scheme);
   const sources = [
     ["30-year gilt yield movement", "4.93% → 4.68% (−25bp)", "Bloomberg", "4 Aug 2026 · 10:46am", "Market data", "Verified"],
-    ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Visualise estimate", "Supplied by Visualise"],
+    ["Estimated funding position", `${scheme.previousFunding} → ${scheme.funding} (${scheme.move})`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Approximate estimate", "Supplied by Visualise"],
     ["Liability value", scheme.liabilities, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
+    ["Estimated liability impact", `Increase of ${scheme.liabilityImpact}`, "LCP Visualise", "Estimate: 4 Aug 2026 · 10:46am", "Approximate estimate", "Supplied by Visualise"],
     ["Interest-rate hedge", scheme.hedge, "LCP Visualise", "30 Jun 2026", "Scheme data", "Validated"],
     reviewEvidence,
   ];
@@ -783,7 +814,8 @@ function SourcePack({ scheme, onClose }: { scheme: Scheme; onClose: () => void }
             </div>
           ))}
         </div>
-        <div className="methodology-note"><strong>How Track uses this evidence</strong><span>Track does not recalculate or approve the funding level. It applies the client’s monitoring rules to the Visualise estimate, explains the relevant context and prepares a draft for the Client Care Leader to review.</span></div>
+        <div className="threshold-governance"><strong>Client-specific monitoring thresholds</strong><span>Recommended by the modelling team using the scheme’s funding position, objectives, hedge, liquidity and risk tolerance, then reviewed and approved by the Client Care Leader.</span></div>
+        <div className="methodology-note"><strong>How Track uses this evidence</strong><span>Track does not recalculate or approve the funding level. It applies approved client-specific monitoring rules to the broad Visualise estimate, explains the relevant context and prepares a tailored draft for the Client Care Leader to review.</span></div>
         <div className="source-summary"><span>✓</span><p><strong>Source validation completed</strong><small>Required inputs are present, correctly dated and mapped to {scheme.name}. The Client Care Leader reviews and approves the client communication, not the Visualise estimate.</small></p></div>
         <div className="modal-actions"><button className="button primary" onClick={onClose}>Return to review</button></div>
       </section>
